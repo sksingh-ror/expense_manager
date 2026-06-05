@@ -1,0 +1,38 @@
+<div class="max-w-md mx-auto mt-10 bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700">
+  <div class="text-center mb-8">
+    <h2 class="text-3xl font-extrabold text-gray-900 dark:text-white">New Password</h2>
+    <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Please choose a strong new password</p>
+  </div>
+
+  <% if flash[:alert] %>
+    <div class="mb-4 bg-red-50 text-red-700 p-4 rounded-lg text-sm border border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800">
+      <%= flash[:alert] %>
+    </div>
+  <% end %>
+
+  <%= form_with url: password_path(params[:token]), method: :put, class: "space-y-6" do |form| %>
+    <div>
+      <%= form.label :password, "New Password", class: "block text-sm font-medium text-gray-700 dark:text-gray-300" %>
+      <div class="mt-1 relative" data-controller="password-visibility">
+        <%= form.password_field :password, required: true, autocomplete: "new-password", placeholder: "Enter new password", maxlength: 72, class: "appearance-none block w-full px-3 py-2 pr-10 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white", data: { password_visibility_target: "input" } %>
+        <button type="button" data-action="click->password-visibility#toggle" class="absolute inset-y-0 right-0 px-3 flex items-center focus:outline-none" data-password-visibility-target="icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-500 dark:text-gray-400"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <%= form.label :password_confirmation, "Repeat New Password", class: "block text-sm font-medium text-gray-700 dark:text-gray-300" %>
+      <div class="mt-1 relative" data-controller="password-visibility">
+        <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", placeholder: "Repeat new password", maxlength: 72, class: "appearance-none block w-full px-3 py-2 pr-10 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white", data: { password_visibility_target: "input" } %>
+        <button type="button" data-action="click->password-visibility#toggle" class="absolute inset-y-0 right-0 px-3 flex items-center focus:outline-none" data-password-visibility-target="icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-500 dark:text-gray-400"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <%= form.submit "Update Password", class: "w-full flex justify-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors cursor-pointer" %>
+    </div>
+  <% end %>
+</div>

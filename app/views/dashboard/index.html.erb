@@ -1,0 +1,144 @@
+<% content_for :title, "Dashboard" %>
+
+<div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+  <div class="sm:flex sm:items-center sm:justify-between mb-8">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900 dark:text-gray-100">Dashboard</h1>
+      <p class="mt-2 text-sm text-gray-700 dark:text-gray-300">View your expenses by year and month.</p>
+    </div>
+    
+    <div class="mt-4 sm:mt-0 flex items-center gap-4">
+      <%= form_with url: root_path, method: :get, class: "flex items-center", data: { turbo_frame: "_top" } do |f| %>
+        <%= f.hidden_field :month, value: @month %>
+        <%= f.label :year, "Select Year", class: "sr-only" %>
+        <%= f.select :year, (Date.current.year - 5..Date.current.year + 1).to_a.reverse, { selected: @year }, { class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm px-4 py-2 border dark:bg-gray-800 dark:border-gray-600 dark:text-white cursor-pointer", onchange: "this.form.requestSubmit()" } %>
+      <% end %>
+      
+      <%= link_to "New expense", new_expense_path, class: "inline-flex items-center justify-center rounded-md border border-transparent bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-green-700 dark:hover:bg-green-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors cursor-pointer" %>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-10">
+    <% (1..12).each do |m| %>
+      <% is_active = (m == @month) %>
+      <% spent = @monthly_totals[m] || 0 %>
+      <% budget = @monthly_budgets[m] %>
+      
+      <%= link_to root_path(year: @year, month: m), class: "block p-4 rounded-xl border #{is_active ? 'bg-green-600 border-green-700 dark:bg-green-700 dark:border-green-800' : 'bg-white border-gray-100 dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'} transition-all shadow-sm hover:shadow-md relative" do %>
+        <div class="flex justify-between items-start">
+          <div class="text-sm font-bold uppercase tracking-wider <%= is_active ? 'text-green-100 dark:text-green-100' : 'text-gray-500 dark:text-gray-400' %>">
+            <%= Date::MONTHNAMES[m] %>
+          </div>
+          <% if budget %>
+            <% if spent <= budget.amount %>
+              <span class="inline-flex items-center rounded-full px-2.5 py-1 text-sm font-semibold <%= is_active ? 'bg-white text-green-700 shadow-sm' : 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-200' %>" title="Under budget">
+                <svg class="-ml-1 mr-1.5 h-5 w-5 <%= is_active ? 'text-green-600' : 'text-green-600 dark:text-green-400' %>" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18" /></svg>
+                Save
+              </span>
+            <% else %>
+              <span class="inline-flex items-center rounded-full px-2.5 py-1 text-sm font-semibold <%= is_active ? 'bg-white text-red-600 shadow-sm' : 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200' %>" title="Over budget">
+                <svg class="-ml-1 mr-1.5 h-5 w-5 <%= is_active ? 'text-red-600' : 'text-red-600 dark:text-red-400' %>" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5 12 21m0 0-7.5-7.5M12 21V3" /></svg>
+                Over
+              </span>
+            <% end %>
+          <% end %>
+        </div>
+        
+        <div class="mt-4">
+          <div class="text-2xl font-bold <%= is_active ? 'text-white dark:text-white' : 'text-gray-900 dark:text-white' %> leading-none">
+            <%= number_to_currency(spent, precision: 0) %>
+          </div>
+          <div class="text-xs mt-1 font-medium <%= is_active ? 'text-green-200' : 'text-gray-500 dark:text-gray-400' %>">
+            Total Spent
+          </div>
+        </div>
+        
+        <% if budget %>
+          <% remaining = budget.amount - spent %>
+          <% percentage = budget.amount > 0 ? (spent / budget.amount * 100).round : 100 %>
+          <div class="mt-5 border-t <%= is_active ? 'border-green-500 dark:border-green-600' : 'border-gray-100 dark:border-gray-700' %> pt-3">
+            <div class="text-xs mb-1.5 <%= is_active ? 'text-green-100' : 'text-gray-500 dark:text-gray-400' %>">
+              Budget: <%= number_to_currency(budget.amount, precision: 0) %>
+            </div>
+            
+            <div class="w-full rounded-full h-1.5 <%= is_active ? 'bg-green-700 dark:bg-green-800' : 'bg-gray-100 dark:bg-gray-700' %> overflow-hidden flex">
+              <div class="h-full rounded-full transition-all duration-500 <%= is_active ? (remaining >= 0 ? 'bg-white' : 'bg-red-400') : (remaining >= 0 ? 'bg-green-500' : 'bg-red-500') %>" style="width: <%= [percentage, 100].min %>%"></div>
+            </div>
+            
+            <div class="flex justify-end text-xs mt-1.5">
+              <span class="font-bold <%= is_active ? 'text-white' : (remaining >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400') %>">
+                <%= remaining >= 0 ? 'Left' : 'Over' %>: <%= number_to_currency(remaining.abs, precision: 0) %>
+              </span>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="mb-4 sm:flex sm:items-center sm:justify-between">
+    <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Expenses for <%= Date::MONTHNAMES[@month] %> <%= @year %></h2>
+    
+    <div class="mt-4 sm:mt-0 bg-white dark:bg-gray-800 p-3 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+      <%= form_with model: @current_budget, class: "flex items-center gap-3" do |f| %>
+        <%= f.hidden_field :year %>
+        <%= f.hidden_field :month %>
+        <div class="flex items-center gap-2">
+          <%= f.label :amount, "Budget:", class: "text-sm font-medium text-gray-700 dark:text-gray-300" %>
+          <div class="relative rounded-md shadow-sm">
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+              <span class="text-gray-500 dark:text-gray-400 sm:text-sm">₹</span>
+            </div>
+            <%= f.number_field :amount, step: "0.01", min: 0, class: "block w-32 rounded-md border-gray-300 pl-7 focus:border-green-500 focus:ring-green-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white", placeholder: "0.00" %>
+          </div>
+        </div>
+        <%= f.submit "Save", class: "cursor-pointer inline-flex items-center justify-center rounded-md border border-transparent bg-green-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors" %>
+      <% end %>
+    </div>
+  </div>
+
+  <% if @expenses.any? %>
+    <div class="flex flex-col">
+      <div class="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
+        <div class="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+          <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 dark:ring-white dark:ring-opacity-10 md:rounded-lg">
+            <table class="min-w-full divide-y divide-gray-300 dark:divide-gray-700 bg-white dark:bg-gray-800">
+              <thead class="bg-gray-50 dark:bg-gray-900/50">
+                <tr>
+                  <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 dark:text-gray-100 sm:pl-6">Date</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-gray-100">Amount</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-gray-100">Category</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-gray-100">Description</th>
+                  <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                <% @expenses.each do |expense| %>
+                  <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                    <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm text-gray-900 dark:text-gray-100 sm:pl-6"><%= expense.date&.strftime("%d/%m/%Y") %></td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm font-medium text-gray-900 dark:text-gray-100"><%= number_to_currency(expense.amount) %></td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400">
+                      <span class="inline-flex rounded-full bg-green-100 dark:bg-green-900/50 px-2 text-xs font-semibold leading-5 text-green-800 dark:text-green-200">
+                        <%= expense.category_with_icon %>
+                      </span>
+                    </td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"><%= expense.description %></td>
+                    <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                      <%= link_to "View", expense, class: "text-green-600 dark:text-green-400 hover:text-green-900 dark:hover:text-green-300 mr-4" %>
+                      <%= link_to "Edit", edit_expense_path(expense), class: "text-green-600 dark:text-green-400 hover:text-green-900 dark:hover:text-green-300" %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% else %>
+    <div class="text-center py-12 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 mt-4">
+      <p class="text-gray-500 dark:text-gray-400 mb-4">No expenses found for this month.</p>
+      <%= link_to "Create your first expense", new_expense_path, class: "text-green-600 dark:text-green-400 font-medium hover:text-green-500" %>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,29 @@
+<div id="<%= dom_id expense %>" class="space-y-6">
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-6">
+    <div>
+      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Date</dt>
+      <dd class="mt-1 text-base text-gray-900 dark:text-white"><%= expense.date&.strftime("%d/%m/%Y") %></dd>
+    </div>
+
+    <div>
+      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Amount</dt>
+      <dd class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"><%= number_to_currency(expense.amount) %></dd>
+    </div>
+
+    <div>
+      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Category</dt>
+      <dd class="mt-1">
+        <span class="inline-flex rounded-full bg-green-100 dark:bg-green-900/50 px-2.5 py-0.5 text-sm font-semibold leading-5 text-green-800 dark:text-green-200">
+          <%= expense.category_with_icon %>
+        </span>
+      </dd>
+    </div>
+
+    <div class="sm:col-span-2">
+      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Description</dt>
+      <dd class="mt-1 text-base text-gray-900 dark:text-gray-200">
+        <%= expense.description.presence || '<span class="text-gray-400 italic">No description provided</span>'.html_safe %>
+      </dd>
+    </div>
+  </div>
+</div>

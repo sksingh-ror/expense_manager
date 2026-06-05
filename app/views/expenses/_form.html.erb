@@ -1,0 +1,42 @@
+<%= form_with(model: expense, class: "space-y-6 max-w-lg mx-auto bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700") do |form| %>
+  <% if expense.errors.any? %>
+    <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6 rounded-r-md">
+      <h2 class="text-red-700 font-semibold"><%= pluralize(expense.errors.count, "error") %> prohibited this expense from being saved:</h2>
+      <ul class="list-disc list-inside text-red-600 mt-2">
+        <% expense.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :date, class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" %>
+    <%= form.text_field :date, data: { controller: "flatpickr" }, class: "block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm px-4 py-2 border" %>
+  </div>
+
+  <div>
+    <%= form.label :amount, class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" %>
+    <div class="relative rounded-md shadow-sm">
+      <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+        <span class="text-gray-500 dark:text-gray-400 sm:text-sm">₹</span>
+      </div>
+      <%= form.text_field :amount, class: "block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white pl-7 pr-12 focus:border-green-500 focus:ring-green-500 sm:text-sm px-4 py-2 border", placeholder: "0.00" %>
+    </div>
+  </div>
+
+  <div>
+    <%= form.label :category, class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" %>
+    <%= form.select :category, Expense.categories.keys.map { |k| ["#{Expense::CATEGORY_ICONS[k]} #{k.titleize}", k] }, { prompt: "Select a Category" }, class: "block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm px-4 py-2 border cursor-pointer" %>
+  </div>
+
+  <div>
+    <%= form.label :description, class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" %>
+    <%= form.text_area :description, rows: 3, class: "block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm px-4 py-2 border" %>
+  </div>
+
+  <div class="flex justify-end pt-4 gap-4">
+    <%= link_to "Cancel", root_path, class: "inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 py-2 px-4 text-sm font-medium text-gray-700 dark:text-gray-200 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors duration-200" %>
+    <%= form.submit class: "cursor-pointer inline-flex justify-center rounded-md border border-transparent bg-green-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors duration-200" %>
+  </div>
+<% end %>

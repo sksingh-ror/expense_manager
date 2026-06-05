@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Expense Manager" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Expense Manager">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+  </head>
+
+  <body class="bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100 transition-colors duration-200" data-controller="theme">
+    <header class="bg-green-600 text-white dark:bg-gray-800 shadow-md transition-colors duration-200">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+        <h1 class="text-xl font-bold">
+          <%= link_to "Expense Manager", root_path, class: "hover:text-green-200 transition-colors" %>
+        </h1>
+        <div class="flex items-center space-x-4">
+          <% if authenticated? %>
+            <span class="text-sm font-medium"><%= Current.user.name %></span>
+            <%= button_to "Log Out", session_path, method: :delete, class: "text-sm hover:text-green-200 transition-colors" %>
+          <% else %>
+            <%= link_to "Sign In", new_session_path, class: "text-sm hover:text-green-200 transition-colors" %>
+            <%= link_to "Sign Up", sign_up_path, class: "text-sm bg-white text-green-600 px-3 py-1 rounded-md font-medium hover:bg-green-50 transition-colors dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600" %>
+          <% end %>
+          <button data-action="click->theme#toggle" class="p-2 rounded-md bg-green-700 hover:bg-green-500 dark:bg-gray-700 dark:hover:bg-gray-600 transition-colors">
+            <span class="dark:hidden">🌙</span>
+            <span class="hidden dark:inline">☀️</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="py-8 transition-colors duration-200">
+      <%= yield %>
+    </main>
+  </body>
+</html>

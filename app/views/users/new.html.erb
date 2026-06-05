@@ -1,0 +1,69 @@
+<div class="max-w-md mx-auto mt-10 bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700">
+  <div class="text-center mb-8">
+    <h2 class="text-3xl font-extrabold text-gray-900 dark:text-white">Create an Account</h2>
+    <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Start tracking your expenses securely</p>
+  </div>
+
+  <% if @user.errors.any? %>
+    <div class="mb-4 bg-red-50 text-red-700 p-4 rounded-lg text-sm border border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800">
+      <ul class="list-disc pl-5">
+        <% @user.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%= form_with model: @user, url: users_path, class: "space-y-5" do |form| %>
+    <div>
+      <%= form.label :name, class: "block text-sm font-medium text-gray-700 dark:text-gray-300" %>
+      <div class="mt-1">
+        <%= form.text_field :name, required: true, autofocus: true, placeholder: "John Doe", class: "appearance-none block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white" %>
+      </div>
+    </div>
+
+    <div>
+      <%= form.label :email_address, "Email Address", class: "block text-sm font-medium text-gray-700 dark:text-gray-300" %>
+      <div class="mt-1">
+        <%= form.email_field :email_address, required: true, placeholder: "you@example.com", class: "appearance-none block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white" %>
+      </div>
+    </div>
+
+    <div>
+      <%= form.label :phone_number, "Phone Number", class: "block text-sm font-medium text-gray-700 dark:text-gray-300" %>
+      <div class="mt-1">
+        <%= form.telephone_field :phone_number, required: true, placeholder: "10-digit number", class: "appearance-none block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white" %>
+      </div>
+      <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Must be exactly 10 digits.</p>
+    </div>
+
+    <div>
+      <%= form.label :password, class: "block text-sm font-medium text-gray-700 dark:text-gray-300" %>
+      <div class="mt-1 relative" data-controller="password-visibility">
+        <%= form.password_field :password, required: true, placeholder: "Enter your password", class: "appearance-none block w-full px-3 py-2 pr-10 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white", data: { password_visibility_target: "input" } %>
+        <button type="button" data-action="click->password-visibility#toggle" class="absolute inset-y-0 right-0 px-3 flex items-center focus:outline-none" data-password-visibility-target="icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-500 dark:text-gray-400"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <%= form.label :password_confirmation, class: "block text-sm font-medium text-gray-700 dark:text-gray-300" %>
+      <div class="mt-1 relative" data-controller="password-visibility">
+        <%= form.password_field :password_confirmation, required: true, placeholder: "Confirm your password", class: "appearance-none block w-full px-3 py-2 pr-10 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white", data: { password_visibility_target: "input" } %>
+        <button type="button" data-action="click->password-visibility#toggle" class="absolute inset-y-0 right-0 px-3 flex items-center focus:outline-none" data-password-visibility-target="icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-500 dark:text-gray-400"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="pt-2">
+      <%= form.submit "Sign Up", class: "w-full flex justify-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors cursor-pointer" %>
+    </div>
+  <% end %>
+
+  <div class="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
+    Already have an account?
+    <%= link_to "Sign in", new_session_path, class: "font-medium text-green-600 hover:text-green-500 dark:text-green-400" %>
+  </div>
+</div>
